@@ -35,3 +35,17 @@ in that component's repository and link the issues.
 
 Adding the `agent-pr` label to an owner-authored issue asks the configured
 coding agent to prepare a pull request.
+
+### Send an Obsidian note to Hermes Kanban
+
+1. Add `hermes` to the note's **Tags** property in Obsidian.
+2. Push the note to GitHub. Hermes checks the vault every five minutes and adds
+   tagged notes to **Ready** on the TDA board.
+
+TDA is the default workspace. Add `workspace/tda` only if you want to select it
+explicitly.
+
+- Omit the assignee tag or use `assignee/none` to leave the card unassigned.
+- Use `assignee/default` to let Hermes' default profile start work automatically.
+  You can add and push this tag later if the card is still in **Ready** and
+  unassigned. The sync updates the existing card instead of creating a duplicate.
