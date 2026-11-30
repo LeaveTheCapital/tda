@@ -8,7 +8,7 @@ visual routing in the TDA live setup. The original input is preserved in
 newly confirmed wiring recorded in
 [the 25 October source notes](source-notes/audio-midi-2026-10-25.txt).
 The current Pi routing and TR-6S translation implementation is in the
-[Pi router repository](https://github.com/LeaveTheCapital/pi-midi-router).
+[Pi router repository](https://github.com/LeaveTheCapital/pimidi).
 The [ALSA router note](source-notes/alsa-midi-router-2026-10-25.txt) preserves
 the earlier setup.
 
@@ -133,12 +133,12 @@ flowchart LR
     GAMEPAD -.->|"keyboard / mouse / gamepad events"| CHATAIGNE
 ~~~
 
-The [class-compliant Pi router](https://github.com/LeaveTheCapital/pi-midi-router/blob/main/router-class-compliant.sh)
+The [class-compliant Pi router](https://github.com/LeaveTheCapital/pimidi/blob/main/router-class-compliant.sh)
 maintains Tonverk → E16, Tonverk → TR-6S, E16 → Tonverk, and E16 → TR-6S
-subscriptions. The [Python TR-6S service](https://github.com/LeaveTheCapital/pi-midi-router/tree/main/tr6s_sysex)
+subscriptions. The [Python TR-6S service](https://github.com/LeaveTheCapital/pimidi/tree/main/tr6s_sysex)
 translates selected MIDI CC, NRPN, and note messages to Roland DT1 SysEx.
-Its [parameter map](https://github.com/LeaveTheCapital/pi-midi-router/blob/main/tr6s-parameter-map.tsv)
-and [hardware test plan](https://github.com/LeaveTheCapital/pi-midi-router/blob/main/test-plan.md)
+Its [parameter map](https://github.com/LeaveTheCapital/pimidi/blob/main/tr6s-parameter-map.tsv)
+and [hardware test plan](https://github.com/LeaveTheCapital/pimidi/blob/main/test-plan.md)
 live in the Pi repository.
 
 ## Device roles and current assignments

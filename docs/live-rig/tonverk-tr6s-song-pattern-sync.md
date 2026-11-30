@@ -14,8 +14,8 @@ source note](source-notes/e16-lua-tr6s-routing-2026-10-25.txt)
 
 ## Existing MIDI behaviour
 
-- The [Python TR-6S bridge](https://github.com/LeaveTheCapital/pi-midi-router/tree/main/tr6s_sysex)
-  currently responds to mapped CCs and notes. In its [parameter map](https://github.com/LeaveTheCapital/pi-midi-router/blob/main/tr6s-parameter-map.tsv),
+- The [Python TR-6S bridge](https://github.com/LeaveTheCapital/pimidi/tree/main/tr6s_sysex)
+  currently responds to mapped CCs and notes. In its [parameter map](https://github.com/LeaveTheCapital/pimidi/blob/main/tr6s-parameter-map.tsv),
   channel 10 notes 0–11 select drum patterns. Program Change handling could be
   added in Python.
 - TDAwebsite selects songs by numeric ID on channel 10 Program Change and queues

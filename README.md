@@ -22,7 +22,7 @@ parts form the complete live system.
 | [TDAwebsite](https://github.com/LeaveTheCapital/TDAwebsite) | Song catalogue and offline browser visuals |
 | [tda-chataigne](https://github.com/LeaveTheCapital/tda-chataigne) | Chataigne modules, mappings, scripts, and show configuration |
 | [oxi-e16-lua-scripts](https://github.com/LeaveTheCapital/oxi-e16-lua-scripts) | Oxi E16 Lua scripts |
-| [pi-midi-router](https://github.com/LeaveTheCapital/pi-midi-router) | Local checkout `~/pimidi`, Raspberry Pi ALSA USB MIDI routing and Python TR-6S SysEx service |
+| [pimidi](https://github.com/LeaveTheCapital/pimidi) | Local checkout `~/code/pimidi`, Raspberry Pi ALSA USB MIDI routing and Python TR-6S SysEx service |
 
 Shared repository automation is maintained separately in
 [agent-workflows](https://github.com/LeaveTheCapital/agent-workflows).
