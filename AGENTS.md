@@ -21,6 +21,10 @@
 - Use stable, descriptive Mermaid node IDs so diagrams remain easy to edit.
 - Link to the relevant component repository for implementation details rather
   than duplicating those details here.
+- To turn a Mermaid diagram into an Obsidian canvas, use
+  [tools/obsidian-canvas](tools/obsidian-canvas/README.md). Obsidian enlarges
+  edge labels and group titles when zoomed out, so check the layout at "zoom
+  to fit", not at 100%.
 
 ## Verification
 
