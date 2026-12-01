@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Screenshot a canvas in a real (throwaway) Obsidian at "zoom to fit" and list
+// Screenshot a canvas in a throwaway Obsidian at "zoom to fit" and list
 // overlaps measured from Obsidian's own DOM. See README.md for the setup.
 //
 //   node obsidian_screenshot.mjs "TDA Midi.canvas" out.png 938x661 [--cards] [--port 9333]

@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """Check a JSON Canvas file against Obsidian's real canvas layout rules.
 
-Obsidian (checked against 1.15.1 app.css/app.js) draws some things at a size
-that does NOT follow the canvas zoom:
+Obsidian rules, checked against 1.15.1 app.css and app.js:
 
 * zoom multiplier ``zm = 1 / sqrt(scale)``. When zoomed out, edge labels and
-  group titles grow in canvas units by ``zm`` (they shrink on screen more slowly
-  than cards do).
+  group titles grow in canvas units by ``zm``.
 * Edge label: font 20px (``--font-ui-large``), line-height 1.3, padding 6px,
   max-width 17em, all multiplied by ``zm``; centred on the bezier midpoint.
   ``\n`` in a label is a real line break (``white-space: pre-wrap``).
@@ -25,9 +23,9 @@ area of a ~940x660 window). A layout clean at that scale is clean at every
 closer zoom, because labels only get smaller in canvas units as you zoom in.
 
 Usage: obsidian_canvas_check.py FILE.canvas [--view 894x583] [--view 1400x830]
-Exit status 1 on any problem; "warning" lines (a route drawn underneath
-another route's label) are worth fixing but do not fail. Text widths are
-estimated with DejaVu Sans plus a margin; confirm in Obsidian (see README.md).
+Exit status 1 on any problem. A "warning" line means a route runs under another
+route's label. Warnings are worth fixing but do not fail. Text widths are
+estimated with DejaVu Sans plus a margin, so confirm in Obsidian (README.md).
 """
 import argparse
 import json

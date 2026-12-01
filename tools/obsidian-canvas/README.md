@@ -20,10 +20,9 @@ against its `app.css` and `app.js`):
   multiplied by `1 / sqrt(zoom scale)`. At "zoom to fit" a 4,000px-wide canvas
   in a laptop window is at about 0.2 scale, so every label is about 2.2 times
   its 100% size in canvas units. A 20-character label then needs about 450px of
-  clear space. Checking gaps at 100% zoom misses this. That is why the first
-  `TDA Midi.canvas` overlapped.
+  clear space. Checking gaps at 100% zoom misses this.
 - **Group titles are clipped to the group width.** The title sits above the
-  group's top-left corner, grows in the same way as edge labels, and gets cut off with an
+  group's top-left corner, grows like edge labels, and is cut off with an
   ellipsis. Keep about 80px clear above each group for it.
 - **Edge labels sit on the midpoint of the curve**, not halfway along a
   straight line. Each route is a cubic bezier from the middle of the chosen
@@ -45,8 +44,8 @@ against its `app.css` and `app.js`):
 4. Make groups at least as wide as their title at "zoom to fit", with
    60px padding around their cards. Leave clear space above each group for
    its title.
-5. Keep the canvas compact, but spacing wins over size. Labels only grow with
-   the square root of the zoom-out, so more space always fixes a collision.
+5. Keep the canvas compact, but add space wherever labels collide. Labels grow
+   only with the square root of the zoom-out, so more space always fixes a collision.
 
 ## Build and check
 
@@ -67,13 +66,13 @@ route's label. They are worth fixing, but they do not fail the check.
 
 You don't copy the canvas by hand:
 
-1. Change the mermaid in `docs/live-rig/audio-midi.md`. If you add, remove or
+1. Change the Mermaid diagram in `docs/live-rig/audio-midi.md`. If you add, remove or
    rename a node or route, update `CARDS` and `SIDES` in
    `build_tda_midi_canvas.py`, then build and check as above.
 2. The **Obsidian canvas** workflow in this repo runs the builder on every pull
    request and push that touches the diagram or these tools. It fails if a node
-   or route has no position, if the canvas would not match the mermaid, or if
-   labels would overlap. So a broken or stale layout can't reach `main`.
+   or route has no position, if the canvas would not match the Mermaid source, or
+   if labels would overlap.
 3. In the vault, the **Sync TDA Midi canvas** workflow rebuilds the canvas from
    tda `main` every 3 hours, or when you run it by hand from the Actions tab.
    If the canvas changed, it opens or updates a pull request from the

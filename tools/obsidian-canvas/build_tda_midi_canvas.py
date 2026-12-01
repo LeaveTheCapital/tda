@@ -72,10 +72,6 @@ MAX_LINE = 18  # characters per edge-label line; Obsidian enlarges labels when z
 VIEWS = ((894, 583), (1400, 830))  # canvas area of a ~940x660 and a ~1440x900 Obsidian window
 
 
-def card_height(text):
-    return 64 if '\n' not in text else 100
-
-
 def break_label(label):
     """Wrap a label into balanced lines of at most about MAX_LINE characters.
 
@@ -137,7 +133,7 @@ def build(source):
             if node_id not in CARDS:
                 sys.exit(f'No position for {node_id}; add it to CARDS in {Path(__file__).name}')
             x, y, *wh = CARDS[node_id]
-            w, h = wh or (W, card_height(text))
+            w, h = wh or (W, 64 if len(parts) == 1 else 100)
             out[node_id] = dict(id=node_id, type='text', text=text, x=x, y=y, width=w, height=h)
     groups = []
     for gid, ids in members.items():
@@ -147,7 +143,7 @@ def build(source):
         groups.append(dict(id=gid, type='group', label=nodes[gid][1], color=GROUP_COLORS[gid],
                            x=x0, y=y0, width=x1 - x0, height=y1 - y0))
     # Obsidian clips group titles to the group width, and the title grows when
-    # zoomed out, so widen groups (evenly) until the title fits at fit zoom.
+    # zoomed out, so widen groups evenly until the title fits at fit zoom.
     for _ in range(3):
         zm = 1 / occ.fit_scale(groups + list(out.values()), VIEWS[0])[0] ** 0.5
         for g in groups:
