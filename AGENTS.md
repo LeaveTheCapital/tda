@@ -25,6 +25,11 @@
   [tools/obsidian-canvas](tools/obsidian-canvas/README.md). Obsidian enlarges
   edge labels and group titles when zoomed out, so check the layout at "zoom
   to fit", not at 100%.
+- The MIDI diagram in `docs/live-rig/audio-midi.md` feeds `TDA Midi.canvas`
+  in the Obsidian vault. If you add, remove or rename a node or route, update
+  `CARDS` and `SIDES` in `tools/obsidian-canvas/build_tda_midi_canvas.py`
+  in the same change. CI fails otherwise, and the vault picks up `main`
+  through a sync pull request.
 
 ## Verification
 

@@ -25,19 +25,19 @@ W = 340  # default card width
 # Card positions (x, y[, width, height]). Group boxes are computed from members.
 CARDS = {
     # Performance controllers
-    'KEYBOARD': (100, 100), 'MONOLIT': (100, 460), 'GAMEPAD': (100, 820), 'E16': (100, 1040),
-    # Proposed merge diamond and the master clock
-    'CME_U6': (900, 280), 'TONVERK': (1800, 280),
+    'KEYBOARD': (100, 100), 'GAMEPAD': (100, 400), 'MONOLIT': (100, 700), 'E16': (100, 1000),
+    # Master clock
+    'TONVERK': (1960, 280),
     # Raspberry Pi: Chataigne row, browser row, MIDI bridge row; TR-6S below the group
-    'PI_USB': (1800, 1060),
-    'CHATAIGNE': (2620, 700), 'LIGHTING': (3440, 700, 380, 64),
-    'VISUALS': (2620, 1200), 'HDMI': (3440, 1200),
-    'PYTHON_BRIDGE': (2620, 1600, 380, 100), 'ALSA_ROUTER': (3480, 1600),
-    'TR6S': (3060, 2060),
+    'PI_USB': (1960, 1060),
+    'CHATAIGNE': (2780, 700), 'LIGHTING': (3600, 700, 380, 64),
+    'VISUALS': (2780, 1200), 'HDMI': (3600, 1200),
+    'PYTHON_BRIDGE': (2780, 1600, 380, 100), 'ALSA_ROUTER': (3640, 1600),
+    'TR6S': (3220, 2060),
     # Eurorack control
     'KENTON': (100, 1540), 'EZE_CONTROL': (1000, 1620),
-    'UMIDI': (100, 1940), 'EURO1_VOICE': (1000, 1980), 'SEALEGS_CLOCK': (1000, 2400),
-    'legend': (1760, 1880, 520, 380),
+    'UMIDI': (100, 1940), 'EURO1_VOICE': (1000, 1980), 'SEALEGS_CLOCK': (1000, 2440),
+    'legend': (1920, 1880, 520, 380),
 }
 GROUP_PAD = 60
 GROUP_COLORS = {'CONTROLLERS': '5', 'PI': '4', 'EURO_CONTROL': '3'}
@@ -56,11 +56,8 @@ SIDES = {
     ('CHATAIGNE', 'LIGHTING', 0): ('right', 'left'),
     ('CHATAIGNE', 'VISUALS', 0): ('bottom', 'top'),
     ('VISUALS', 'HDMI', 0): ('right', 'left'),
-    ('KEYBOARD', 'TONVERK', 0): ('top', 'top'),
-    ('MONOLIT', 'TONVERK', 0): ('bottom', 'bottom'),
-    ('KEYBOARD', 'CME_U6', 0): ('right', 'left'),
-    ('MONOLIT', 'CME_U6', 0): ('right', 'left'),
-    ('CME_U6', 'TONVERK', 0): ('right', 'left'),
+    ('KEYBOARD', 'TONVERK', 0): ('right', 'left'),
+    ('MONOLIT', 'E16', 0): ('bottom', 'top'),
     ('TONVERK', 'PI_USB', 0): ('bottom', 'top'),
     ('E16', 'PI_USB', 0): ('right', 'left'),
     ('TR6S', 'PI_USB', 0): ('left', 'bottom'),
@@ -121,11 +118,11 @@ def parse(diagram):
             elif group:
                 members[group].append(node_id)
             continue
-        m = re.fullmatch(r'(\w+) (-->|-\.->)(?:\|([^|]+)\|)? (\w+)', line)
+        m = re.fullmatch(r'(\w+) (-->|-\.->|<-->)(?:\|([^|]+)\|)? (\w+)', line)
         if not m:
             raise ValueError(f'Unhandled Mermaid: {line}')
         start, kind, label, end = m.groups()
-        edges.append((start, end, (label or '').strip('"'), kind == '-.->'))
+        edges.append((start, end, (label or '').strip('"'), kind == '-.->', kind == '<-->'))
     return nodes, members, edges
 
 
@@ -137,6 +134,8 @@ def build(source):
         if kind == 'text':
             parts = label.split('<br/>')
             text = '  \n'.join([f'**{parts[0]}**', *parts[1:]])  # hard breaks survive 'strict line breaks'
+            if node_id not in CARDS:
+                sys.exit(f'No position for {node_id}; add it to CARDS in {Path(__file__).name}')
             x, y, *wh = CARDS[node_id]
             w, h = wh or (W, card_height(text))
             out[node_id] = dict(id=node_id, type='text', text=text, x=x, y=y, width=w, height=h)
@@ -159,23 +158,31 @@ def build(source):
     x, y, w, h = CARDS['legend']
     out['legend'] = dict(id='legend', type='text', x=x, y=y, width=w, height=h, text=(
         '### TDA Midi\n'
-        'Grey arrows: current wiring or a stated requirement.\n\n'
+        'Grey arrows: current wiring or a stated requirement. Two-headed arrows are two-way USB MIDI.\n\n'
         '**◇ Purple arrows:** proposed, optional or unverified (dotted in the source).\n\n'
         'Live Pi services and subscriptions still need checking.\n\n'
         '[Source: MIDI, clock, control, and visuals]'
         '(https://github.com/LeaveTheCapital/tda/blob/main/docs/live-rig/audio-midi.md#midi-clock-control-and-visuals)'))
     seen, canvas_edges = {}, []
-    for i, (start, end, label, dotted) in enumerate(edges, 1):
+    for i, (start, end, label, dotted, both) in enumerate(edges, 1):
         n = seen[(start, end)] = seen.get((start, end), -1) + 1
+        if (start, end, n) not in SIDES:
+            sys.exit(f'No sides for route {start} -> {end} (#{n + 1}); add it to SIDES in {Path(__file__).name}')
         from_side, to_side = SIDES[(start, end, n)]
         e = dict(id=f'route-{i:02}', fromNode=start, fromSide=from_side, toNode=end, toSide=to_side, toEnd='arrow')
+        if both:
+            e['fromEnd'] = 'arrow'
         if dotted:
             e['color'] = '6'
             label = '◇ ' + label
         if label:
             e['label'] = break_label(label)
         canvas_edges.append(e)
-    assert set(CARDS) == set(out), set(CARDS) ^ set(out)
+    if set(CARDS) != set(out):
+        sys.exit(f'CARDS lists nodes that are not in the diagram: {sorted(set(CARDS) - set(out))}')
+    unused = set(SIDES) - {(a, b, n) for (a, b), count in seen.items() for n in range(count + 1)}
+    if unused:
+        sys.exit(f'SIDES lists routes that are not in the diagram: {sorted(unused)}')
     return {'nodes': groups + list(out.values()), 'edges': canvas_edges}, nodes, members, edges
 
 
@@ -198,7 +205,7 @@ def verify(canvas, nodes, members, edges):
         label = e.get('label', '').replace('\n', ' ')
         dotted = e.get('color') == '6'
         assert label.startswith('◇ ') == dotted
-        actual.append((e['fromNode'], e['toNode'], label.removeprefix('◇ '), dotted))
+        actual.append((e['fromNode'], e['toNode'], label.removeprefix('◇ '), dotted, e.get('fromEnd') == 'arrow'))
     assert actual == edges, 'routes differ from mermaid'
 
 
@@ -217,7 +224,7 @@ def main():
     canvas = json.loads(path.read_text())
     verify(canvas, nodes, members, edges)
     print(f'{path}: {len(nodes) - len(members)} cards, {len(members)} groups, {len(edges)} routes '
-          f'({sum(e[3] for e in edges)} dotted) match the mermaid source.')
+          f'({sum(e[3] for e in edges)} dotted, {sum(e[4] for e in edges)} two-way) match the mermaid source.')
     ok = True
     for view in VIEWS:
         s, zm, bbox, _, _, problems, warnings = occ.check(canvas, view)

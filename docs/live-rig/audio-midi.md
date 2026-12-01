@@ -16,6 +16,7 @@ See [Song transitions](tonverk-tr6s-song-pattern-sync.md) for the requirements
 across Tonverk, the Pi, and TDAwebsite.
 
 Solid lines and arrows below represent current wiring or a stated requirement.
+Double-headed arrows are two-way USB MIDI connections.
 Dotted arrows represent proposed, optional, or unverified paths. A solid
 connection can still have an explicit verification note where the physical
 connection is known but its behaviour needs testing.
@@ -63,9 +64,10 @@ control its level remains an open performance-design problem.
 
 ## MIDI, clock, control, and visuals
 
-The dated notes confirm USB connections from Tonverk, Oxi E16, and TR-6S to
-the Pi. They also confirm E16 TRS-A output to the Kenton and Kenton MIDI THRU
-to Intellijel MIDI 1U. The Pi repository defines ALSA routing, including a
+Tonverk, Oxi E16, and TR-6S each connect to the Pi by USB, and the Pi MIDI
+routing handles the MIDI between them. The Lightreft Monolit plugs into the
+E16's TRS MIDI input. The E16 sends onward hardware MIDI over TRS-A to the
+Kenton, and Kenton MIDI THRU feeds Intellijel MIDI 1U. The Pi repository defines ALSA routing, including a
 direct Tonverk → TR-6S path for clock and transport when sent. The Python TR-6S bridge receives control
 messages and sends DT1 SysEx. Live service and subscription state still need
 checking on the Pi.
@@ -81,7 +83,6 @@ flowchart LR
 
     TONVERK["Tonverk<br/>brain and master clock"]
     TR6S["Roland TR-6S"]
-    CME_U6["CME U6 MIDI Pro<br/>proposed merge route"]
 
     subgraph EURO_CONTROL["Eurorack control"]
         UMIDI["Intellijel MIDI 1U<br/>Euro 1"]
@@ -116,14 +117,11 @@ flowchart LR
     end
 
     KEYBOARD -.->|"input route · verify"| TONVERK
-    MONOLIT -.->|"controller route · verify"| TONVERK
-    KEYBOARD -.->|"proposed merge"| CME_U6
-    MONOLIT -.->|"proposed merge"| CME_U6
-    CME_U6 -.->|"proposed output"| TONVERK
+    MONOLIT -->|"TRS MIDI in"| E16
 
-    TONVERK -->|"USB MIDI"| PI_USB
-    E16 -->|"USB MIDI"| PI_USB
-    TR6S -->|"USB MIDI"| PI_USB
+    TONVERK <-->|"USB MIDI"| PI_USB
+    E16 <-->|"USB MIDI"| PI_USB
+    TR6S <-->|"USB MIDI"| PI_USB
     E16 -->|"TRS-A MIDI"| KENTON
     KENTON -->|"MIDI THRU"| UMIDI
 
@@ -146,7 +144,7 @@ live in the Pi repository.
 | Device | Current or intended role |
 | --- | --- |
 | Tonverk | Central musical brain and master clock; connected to the Pi by USB MIDI and audio |
-| Oxi E16 | Performance controller; connected to the Pi by USB MIDI and to the Kenton by TRS-A MIDI; sends controls consumed by the Pi Python bridge |
+| Oxi E16 | Performance controller; receives the Monolit on its TRS MIDI input, is connected to the Pi by USB MIDI and to the Kenton by TRS-A MIDI, and sends controls consumed by the Pi Python bridge |
 | Roland TR-6S | Drum machine connected to the Pi by USB; receives direct routed MIDI and Python bridge SysEx |
 | Raspberry Pi | Hosts the ALSA polling router and Python TR-6S bridge; deployment and live service state need checking |
 | Kenton Pro Solo MkII | Receives E16 TRS-A MIDI, passes MIDI THRU to Intellijel MIDI 1U, and supplies clock CV to Euro 2 |
@@ -155,13 +153,14 @@ live in the Pi repository.
 | Euro 2 | Ezeptocore through mixer, Ikarie, and FX Aid into Bestie |
 | Bastl Bestie | Performance submixer for both Eurorack voices and feedback effect |
 | Zoom L6 | Main mixer, vocal input, stereo returns from Bestie and Tonverk; possible future Pi audio interface |
-| Lightreft Monolit, MIDI keyboard, CME U6 | Exact current controller and merge wiring needs verification against the rig |
+| Lightreft Monolit | Performance controller plugged into the Oxi E16 TRS MIDI input |
+| MIDI keyboard | Route to Tonverk needs verification against the rig |
 | Intech Studio Knot | Optional USB MIDI host and TRS-A routing utility |
 
 ## Decisions and verification still needed
 
 1. Confirm the installed Pi services and live ALSA subscriptions with all three USB devices connected.
-2. Confirm the keyboard, Monolit, and CME U6 physical routes; the dated notes describe both direct and proposed merged routes.
+2. Confirm the MIDI keyboard's physical route to Tonverk.
 3. Test whether transport start through Intellijel MIDI 1U produces the intended Ezeptocore reset CV.
 4. Record Kenton clock division and whether the described clock CV output is Aux 1.
 5. Confirm Zoom L6 USB audio capabilities in the intended Pi mode.
