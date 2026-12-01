@@ -1,0 +1,40 @@
+name: Obsidian canvas
+
+# Fails a mermaid change that the TDA Midi canvas builder cannot lay out
+# cleanly: a new node or route with no position, a mismatch with the mermaid,
+# or labels that would overlap in Obsidian.
+on:
+  pull_request:
+    paths:
+      - docs/live-rig/audio-midi.md
+      - tools/obsidian-canvas/**
+      - .github/workflows/obsidian-canvas.yml
+  push:
+    branches: [main]
+    paths:
+      - docs/live-rig/audio-midi.md
+      - tools/obsidian-canvas/**
+      - .github/workflows/obsidian-canvas.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and check TDA Midi canvas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Pillow and DejaVu Sans (used to measure label widths)
+        run: |
+          pip install --quiet pillow
+          test -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf || { sudo apt-get update -q && sudo apt-get install -yq fonts-dejavu-core; }
+      - name: Build canvas
+        run: python3 tools/obsidian-canvas/build_tda_midi_canvas.py "$RUNNER_TEMP/TDA Midi.canvas"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tda-midi-canvas
+          path: ${{ runner.temp }}/TDA Midi.canvas

@@ -30,6 +30,7 @@ against its `app.css` and `app.js`):
   sides, with control points pushed out by `clamp(distance / 2, 70, 150)`.
 - **Below about 0.31 scale, card text is hidden.** Obsidian shows blank
   placeholders until you zoom in. That is expected, not a broken card.
+- Mermaid `<-->` becomes a route with arrows at both ends (`fromEnd: "arrow"`).
 - A `\n` in an edge label is a real line break. Cards should use `  \n`
   (two spaces) so line breaks survive the "strict line breaks" setting.
 
@@ -61,6 +62,23 @@ area in CSS pixels. 894x583 is a 940x660 window and 1400x830 is a 1440x900
 window. If a layout is clean at the smallest view, it is clean at every
 closer zoom. Lines starting `warning:` mean a route passes under another
 route's label. They are worth fixing, but they do not fail the check.
+
+## Keeping the vault in sync
+
+You don't copy the canvas by hand:
+
+1. Change the mermaid in `docs/live-rig/audio-midi.md`. If you add, remove or
+   rename a node or route, update `CARDS` and `SIDES` in
+   `build_tda_midi_canvas.py`, then build and check as above.
+2. The **Obsidian canvas** workflow in this repo runs the builder on every pull
+   request and push that touches the diagram or these tools. It fails if a node
+   or route has no position, if the canvas would not match the mermaid, or if
+   labels would overlap. So a broken or stale layout can't reach `main`.
+3. In the vault, the **Sync TDA Midi canvas** workflow rebuilds the canvas from
+   tda `main` every 3 hours, or when you run it by hand from the Actions tab.
+   If the canvas changed, it opens or updates a pull request from the
+   `tda-canvas-sync` branch. It never pushes to vault `main`. Merge that pull
+   request and Obsidian Git pulls it in.
 
 ## Confirm in Obsidian
 

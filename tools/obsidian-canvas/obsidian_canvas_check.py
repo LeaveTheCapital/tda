@@ -50,7 +50,7 @@ FONTS = [
     ('/Library/Fonts/DejaVuSans.ttf', 1.08),
 ]
 FALLBACK_EM = 0.62  # average character width in em when no font file is found
-GAP = 8             # minimum clear space between label boxes and other things
+GAP = 12            # minimum clear space between label boxes and other things
 _font_cache = {}
 
 
