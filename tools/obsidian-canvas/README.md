@@ -74,11 +74,15 @@ You don't copy the canvas by hand:
    request and push that touches the diagram or these tools. It fails if a node
    or route has no position, if the canvas would not match the mermaid, or if
    labels would overlap. So a broken or stale layout can't reach `main`.
-3. In the vault, the **Sync TDA Midi canvas** workflow rebuilds the canvas from
-   tda `main` every 3 hours, or when you run it by hand from the Actions tab.
-   If the canvas changed, it opens or updates a pull request from the
-   `tda-canvas-sync` branch. It never pushes to vault `main`. Merge that pull
-   request and Obsidian Git pulls it in.
+3. A successful **Obsidian canvas** run on a push to tda `main` starts the
+   vault's **Sync TDA Midi canvas** workflow. That workflow also runs every 3
+   hours, or when you run it by hand from the vault Actions tab. If the canvas
+   changed, it opens or updates a pull request from the `tda-canvas-sync`
+   branch. It never pushes to vault `main`. Merge that pull request and
+   Obsidian Git pulls it in. The automatic start needs the tda repo secret
+   `VAULT_CANVAS_SYNC_TOKEN`, a fine-grained PAT with Actions: write on
+   `LeaveTheCapital/obsidian-vault`. The vault must also allow GitHub Actions
+   to create pull requests (Settings > Actions > General).
 
 ## Confirm in Obsidian
 

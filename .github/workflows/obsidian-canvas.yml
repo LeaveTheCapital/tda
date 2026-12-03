@@ -3,6 +3,10 @@ name: Obsidian canvas
 # Fails a mermaid change that the TDA Midi canvas builder cannot lay out
 # cleanly: a new node or route with no position, a mismatch with the mermaid,
 # or labels that would overlap in Obsidian.
+# A successful build on a push to main also starts the vault's
+# "Sync TDA Midi canvas" workflow, which opens a PR there. That needs the
+# repo secret VAULT_CANVAS_SYNC_TOKEN (fine-grained PAT with Actions: write
+# on LeaveTheCapital/obsidian-vault).
 on:
   pull_request:
     paths:
@@ -38,3 +42,19 @@ jobs:
         with:
           name: tda-midi-canvas
           path: ${{ runner.temp }}/TDA Midi.canvas
+
+  dispatch-vault-sync:
+    name: Trigger vault canvas sync
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch Sync TDA Midi canvas on the vault
+        env:
+          GH_TOKEN: ${{ secrets.VAULT_CANVAS_SYNC_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::Vault canvas sync was not triggered. Add a fine-grained PAT as repo secret VAULT_CANVAS_SYNC_TOKEN with Actions: write on LeaveTheCapital/obsidian-vault."
+            exit 0
+          fi
+          gh workflow run tda-canvas-sync.yml --repo LeaveTheCapital/obsidian-vault --ref main
