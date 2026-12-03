@@ -28,8 +28,8 @@
 - The MIDI diagram in `docs/live-rig/audio-midi.md` feeds `TDA Midi.canvas`
   in the Obsidian vault. If you add, remove or rename a node or route, update
   `CARDS` and `SIDES` in `tools/obsidian-canvas/build_tda_midi_canvas.py`
-  in the same change. CI fails otherwise, and the vault picks up `main`
-  through a sync pull request.
+  in the same change. CI fails otherwise, and a push to `main` starts a vault
+  workflow that opens a sync pull request.
 
 ## Verification
 
