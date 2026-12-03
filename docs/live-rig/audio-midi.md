@@ -64,13 +64,18 @@ control its level remains an open performance-design problem.
 
 ## MIDI, clock, control, and visuals
 
-Tonverk, Oxi E16, and TR-6S each connect to the Pi by USB, and the Pi MIDI
-routing handles the MIDI between them. The Lightreft Monolit plugs into the
-E16's TRS MIDI input. The E16 sends onward hardware MIDI over TRS-A to the
-Kenton, and Kenton MIDI THRU feeds Intellijel MIDI 1U. The Pi repository defines ALSA routing, including a
-direct Tonverk → TR-6S path for clock and transport when sent. The Python TR-6S bridge receives control
-messages and sends DT1 SysEx. Live service and subscription state still need
-checking on the Pi.
+Tonverk, Oxi E16, TR-6S, and the Lightreft Monolit each connect to the Pi by
+USB, and the Pi MIDI routing handles the MIDI between them. The Monolit used
+to use the E16's TRS MIDI input; whether that cable is still connected cannot
+be seen from the Pi, because that path would appear as E16 USB MIDI. The E16
+sends onward hardware MIDI over TRS-A to the Kenton, and Kenton MIDI THRU
+feeds Intellijel MIDI 1U. The Pi repository defines ALSA routing, including a
+direct Tonverk → TR-6S path for clock and transport when sent, a Monolit →
+Tonverk path, and a Tonverk → Monolit path for clock and transport. ALSA
+`aconnect` cannot filter by message type, so those last two routes carry all
+MIDI in each direction, not only CCs or clock and transport. The Python TR-6S
+bridge receives control messages from the E16, Tonverk, and Monolit, and sends
+DT1 SysEx.
 
 ~~~mermaid
 flowchart LR
@@ -117,7 +122,10 @@ flowchart LR
     end
 
     KEYBOARD -.->|"input route · verify"| TONVERK
-    MONOLIT -->|"TRS MIDI in"| E16
+    MONOLIT -.->|"TRS MIDI in · verify"| E16
+    MONOLIT <-->|"USB MIDI"| PI_USB
+    MONOLIT -->|"MIDI"| TONVERK
+    TONVERK -->|"clock and transport"| MONOLIT
 
     TONVERK <-->|"USB MIDI"| PI_USB
     E16 <-->|"USB MIDI"| PI_USB
@@ -126,15 +134,18 @@ flowchart LR
     KENTON -->|"MIDI THRU"| UMIDI
 
     ALSA_ROUTER -->|"Tonverk clock, transport, and MIDI"| TR6S
-    ALSA_ROUTER -->|"Tonverk and E16 controls"| PYTHON_BRIDGE
+    ALSA_ROUTER -->|"USB control sources"| PYTHON_BRIDGE
     PYTHON_BRIDGE -->|"DT1 SysEx · USB MIDI 1"| TR6S
     GAMEPAD -.->|"keyboard / mouse / gamepad events"| CHATAIGNE
 ~~~
 
 The [class-compliant Pi router](https://github.com/LeaveTheCapital/pimidi/blob/main/router-class-compliant.sh)
-maintains Tonverk → E16, Tonverk → TR-6S, E16 → Tonverk, and E16 → TR-6S
-subscriptions. The [Python TR-6S service](https://github.com/LeaveTheCapital/pimidi/tree/main/tr6s_sysex)
+maintains Tonverk → E16, Tonverk → TR-6S, Tonverk → Monolit, E16 → Tonverk,
+E16 → TR-6S, and Monolit → Tonverk subscriptions. The Tonverk → Monolit
+route is for clock and transport, but `aconnect` cannot filter by message
+type, so it carries all Tonverk MIDI. The [Python TR-6S service](https://github.com/LeaveTheCapital/pimidi/tree/main/tr6s_sysex)
 translates selected MIDI CC, NRPN, and note messages to Roland DT1 SysEx.
+It subscribes the E16, Tonverk, and Monolit as control sources itself.
 Its [parameter map](https://github.com/LeaveTheCapital/pimidi/blob/main/tr6s-parameter-map.tsv)
 and [hardware test plan](https://github.com/LeaveTheCapital/pimidi/blob/main/test-plan.md)
 live in the Pi repository.
@@ -144,22 +155,22 @@ live in the Pi repository.
 | Device | Current or intended role |
 | --- | --- |
 | Tonverk | Central musical brain and master clock; connected to the Pi by USB MIDI and audio |
-| Oxi E16 | Performance controller; receives the Monolit on its TRS MIDI input, is connected to the Pi by USB MIDI and to the Kenton by TRS-A MIDI, and sends controls consumed by the Pi Python bridge |
+| Oxi E16 | Performance controller; connected to the Pi by USB MIDI and to the Kenton by TRS-A MIDI, and sends controls consumed by the Pi Python bridge. Whether it still also receives the Monolit on TRS MIDI is unconfirmed |
 | Roland TR-6S | Drum machine connected to the Pi by USB; receives direct routed MIDI and Python bridge SysEx |
-| Raspberry Pi | Hosts the ALSA polling router and Python TR-6S bridge; deployment and live service state need checking |
+| Raspberry Pi | Hosts the ALSA polling router and Python TR-6S bridge |
 | Kenton Pro Solo MkII | Receives E16 TRS-A MIDI, passes MIDI THRU to Intellijel MIDI 1U, and supplies clock CV to Euro 2 |
 | Intellijel MIDI 1U | Converts Kenton MIDI THRU input to pitch, gate, clock, modulation, and reset signals |
 | Euro 1 | Atlantix through Sealegs into Bestie |
 | Euro 2 | Ezeptocore through mixer, Ikarie, and FX Aid into Bestie |
 | Bastl Bestie | Performance submixer for both Eurorack voices and feedback effect |
 | Zoom L6 | Main mixer, vocal input, stereo returns from Bestie and Tonverk; possible future Pi audio interface |
-| Lightreft Monolit | Performance controller plugged into the Oxi E16 TRS MIDI input |
+| Lightreft Monolit | Performance controller connected to the Pi by USB MIDI; the router sends its MIDI to the Tonverk and the Python TR-6S bridge, and sends Tonverk clock and transport to it. Whether it is still also plugged into the E16 TRS MIDI input is unconfirmed |
 | MIDI keyboard | Route to Tonverk needs verification against the rig |
 | Intech Studio Knot | Optional USB MIDI host and TRS-A routing utility |
 
 ## Decisions and verification still needed
 
-1. Confirm the installed Pi services and live ALSA subscriptions with all three USB devices connected.
+1. Confirm whether the Monolit is still also connected to the E16 TRS MIDI input. USB routing and live ALSA subscriptions were checked with the Tonverk, E16, TR-6S, and Monolit connected.
 2. Confirm the MIDI keyboard's physical route to Tonverk.
 3. Test whether transport start through Intellijel MIDI 1U produces the intended Ezeptocore reset CV.
 4. Record Kenton clock division and whether the described clock CV output is Aux 1.

@@ -27,7 +27,7 @@ CARDS = {
     # Performance controllers
     'KEYBOARD': (100, 100), 'GAMEPAD': (100, 400), 'MONOLIT': (100, 700), 'E16': (100, 1000),
     # Master clock
-    'TONVERK': (1960, 280),
+    'TONVERK': (1960, 160),
     # Raspberry Pi: Chataigne row, browser row, MIDI bridge row; TR-6S below the group
     'PI_USB': (1960, 1060),
     'CHATAIGNE': (2780, 700), 'LIGHTING': (3600, 700, 380, 64),
@@ -58,7 +58,10 @@ SIDES = {
     ('VISUALS', 'HDMI', 0): ('right', 'left'),
     ('KEYBOARD', 'TONVERK', 0): ('right', 'left'),
     ('MONOLIT', 'E16', 0): ('bottom', 'top'),
-    ('TONVERK', 'PI_USB', 0): ('bottom', 'top'),
+    ('MONOLIT', 'PI_USB', 0): ('right', 'top'),
+    ('MONOLIT', 'TONVERK', 0): ('top', 'left'),
+    ('TONVERK', 'MONOLIT', 0): ('right', 'top'),
+    ('TONVERK', 'PI_USB', 0): ('bottom', 'left'),
     ('E16', 'PI_USB', 0): ('right', 'left'),
     ('TR6S', 'PI_USB', 0): ('left', 'bottom'),
     ('E16', 'KENTON', 0): ('bottom', 'top'),
@@ -160,7 +163,7 @@ def build(source):
         '### TDA Midi\n'
         'Grey arrows: current wiring or a stated requirement. Two-headed arrows are two-way USB MIDI.\n\n'
         '**◇ Purple arrows:** proposed, optional or unverified (dotted in the source).\n\n'
-        'Live Pi services and subscriptions still need checking.\n\n'
+        'Pi router and TR-6S bridge subscriptions follow pimidi main.\n\n'
         '[Source: MIDI, clock, control, and visuals]'
         '(https://github.com/LeaveTheCapital/tda/blob/main/docs/live-rig/audio-midi.md#midi-clock-control-and-visuals)'))
     seen, canvas_edges = {}, []
