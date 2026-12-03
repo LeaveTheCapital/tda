@@ -65,9 +65,7 @@ control its level remains an open performance-design problem.
 ## MIDI, clock, control, and visuals
 
 Tonverk, Oxi E16, TR-6S, and the Lightreft Monolit each connect to the Pi by
-USB, and the Pi MIDI routing handles the MIDI between them. The Monolit used
-to use the E16's TRS MIDI input; whether that cable is still connected cannot
-be seen from the Pi, because that path would appear as E16 USB MIDI. The E16
+USB, and the Pi MIDI routing handles the MIDI between them. The E16
 sends onward hardware MIDI over TRS-A to the Kenton, and Kenton MIDI THRU
 feeds Intellijel MIDI 1U. The Pi repository defines ALSA routing, including a
 direct Tonverk → TR-6S path for clock and transport when sent, a Monolit →
@@ -122,7 +120,6 @@ flowchart LR
     end
 
     KEYBOARD -.->|"input route · verify"| TONVERK
-    MONOLIT -.->|"TRS MIDI in · verify"| E16
     MONOLIT <-->|"USB MIDI"| PI_USB
     MONOLIT -->|"MIDI"| TONVERK
     TONVERK -->|"clock and transport"| MONOLIT
@@ -155,7 +152,7 @@ live in the Pi repository.
 | Device | Current or intended role |
 | --- | --- |
 | Tonverk | Central musical brain and master clock; connected to the Pi by USB MIDI and audio |
-| Oxi E16 | Performance controller; connected to the Pi by USB MIDI and to the Kenton by TRS-A MIDI, and sends controls consumed by the Pi Python bridge. Whether it still also receives the Monolit on TRS MIDI is unconfirmed |
+| Oxi E16 | Performance controller; connected to the Pi by USB MIDI and to the Kenton by TRS-A MIDI, and sends controls consumed by the Pi Python bridge |
 | Roland TR-6S | Drum machine connected to the Pi by USB; receives direct routed MIDI and Python bridge SysEx |
 | Raspberry Pi | Hosts the ALSA polling router and Python TR-6S bridge |
 | Kenton Pro Solo MkII | Receives E16 TRS-A MIDI, passes MIDI THRU to Intellijel MIDI 1U, and supplies clock CV to Euro 2 |
@@ -164,17 +161,16 @@ live in the Pi repository.
 | Euro 2 | Ezeptocore through mixer, Ikarie, and FX Aid into Bestie |
 | Bastl Bestie | Performance submixer for both Eurorack voices and feedback effect |
 | Zoom L6 | Main mixer, vocal input, stereo returns from Bestie and Tonverk; possible future Pi audio interface |
-| Lightreft Monolit | Performance controller connected to the Pi by USB MIDI; the router sends its MIDI to the Tonverk and the Python TR-6S bridge, and sends Tonverk clock and transport to it. Whether it is still also plugged into the E16 TRS MIDI input is unconfirmed |
+| Lightreft Monolit | Performance controller connected to the Pi by USB MIDI; the router sends its MIDI to the Tonverk and the Python TR-6S bridge, and sends Tonverk clock and transport to it |
 | MIDI keyboard | Route to Tonverk needs verification against the rig |
 | Intech Studio Knot | Optional USB MIDI host and TRS-A routing utility |
 
 ## Decisions and verification still needed
 
-1. Confirm whether the Monolit is still also connected to the E16 TRS MIDI input. USB routing and live ALSA subscriptions were checked with the Tonverk, E16, TR-6S, and Monolit connected.
-2. Confirm the MIDI keyboard's physical route to Tonverk.
-3. Test whether transport start through Intellijel MIDI 1U produces the intended Ezeptocore reset CV.
-4. Record Kenton clock division and whether the described clock CV output is Aux 1.
-5. Confirm Zoom L6 USB audio capabilities in the intended Pi mode.
-6. Test [song transitions](tonverk-tr6s-song-pattern-sync.md) across Tonverk, the TR-6S, and the offline browser.
-7. Decide whether Chataigne, lighting, or a browser bridge is needed for the performance.
-8. Design repeatable gain control for Bestie feedback and the L6 vocal effects loop.
+1. Confirm the MIDI keyboard's physical route to Tonverk.
+2. Test whether transport start through Intellijel MIDI 1U produces the intended Ezeptocore reset CV.
+3. Record Kenton clock division and whether the described clock CV output is Aux 1.
+4. Confirm Zoom L6 USB audio capabilities in the intended Pi mode.
+5. Test [song transitions](tonverk-tr6s-song-pattern-sync.md) across Tonverk, the TR-6S, and the offline browser.
+6. Decide whether Chataigne, lighting, or a browser bridge is needed for the performance.
+7. Design repeatable gain control for Bestie feedback and the L6 vocal effects loop.

@@ -57,7 +57,6 @@ SIDES = {
     ('CHATAIGNE', 'VISUALS', 0): ('bottom', 'top'),
     ('VISUALS', 'HDMI', 0): ('right', 'left'),
     ('KEYBOARD', 'TONVERK', 0): ('right', 'left'),
-    ('MONOLIT', 'E16', 0): ('bottom', 'top'),
     ('MONOLIT', 'PI_USB', 0): ('right', 'top'),
     ('MONOLIT', 'TONVERK', 0): ('top', 'left'),
     ('TONVERK', 'MONOLIT', 0): ('right', 'top'),
